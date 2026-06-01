@@ -6,6 +6,8 @@ dist/
 .terraform/
 *.tfstate
 *.tfstate.backup
+backup-state.json
+
 
 # Logs
 *.log
