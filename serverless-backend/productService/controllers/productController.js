@@ -17,17 +17,36 @@ const dynamo = DynamoDBDocumentClient.from(client);
 const TABLE_NAME = "venisha-tf-products";
 
 // GET /products
-const getAllProducts = async () => {
+const getAllProducts = async (event) => {
   console.log("Fetching all products");
+  const queryParams = event.queryStringParameters;
+  console.log(queryParams);
+  const name = queryParams?.name;
+  console.log("Searched name:",name);
+  if(name){
+    const result = await dynamo.send(
+      new ScanCommand({
+        TableName: TABLE_NAME,
+        FilterExpression: "contains(#name, :searchValue)",
+        ExpressionAttributeValues: {":searchValue": name},
+        ExpressionAttributeNames : {"#name": "name"}
+      })
+    );
 
-  const result = await dynamo.send(
-    new ScanCommand({ TableName: TABLE_NAME })
-  );
+    return {
+      statusCode : 200,
+      body: JSON.stringify(result.Items || [])
+    }
 
-  return {
-    statusCode: 200,
-    body: JSON.stringify(result.Items || [])
-  };
+  } else{
+    const result = await dynamo.send(
+      new ScanCommand({ TableName: TABLE_NAME })
+    );
+    return {
+      statusCode: 200,
+      body: JSON.stringify(result.Items || [])
+    };
+  }
 };
 
 // GET /products/{id}

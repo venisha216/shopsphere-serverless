@@ -1,26 +1,15 @@
 export default function ProductCard({ product, addToCart }) {
   return (
     <div className="card">
+      <h3>{product.name}</h3>
 
-      {/*  PRODUCT IMAGE */}
-      <img
-        src={product.image}
-        alt={product.name}
-        className="product-image"
-      />
+      <p className="category">{product.category}</p>
 
-      {/*  PRODUCT DETAILS */}
-      <div className="card-content">
-        <h3>{product.name}</h3>
+      <p className="price">₹{product.price}</p>
 
-        <p className="category">{product.category}</p>
-
-        <p className="price">₹{product.price}</p>
-
-        <button onClick={() => addToCart(product.id)}>
-          Add to Cart
-        </button>
-      </div>
+      <button onClick={() => addToCart(product.id)}>
+        Add to Cart
+      </button>
     </div>
   );
 }

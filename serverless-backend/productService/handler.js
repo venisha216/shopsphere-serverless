@@ -20,7 +20,7 @@ const addCors = (response) => {
 };
 
 exports.handler = async (event) => {
-
+  console.log("Inside handler!!!!!!!");
   console.log("ROUTE:", event.routeKey);
 
   //  OPTIONS (CORS preflight)
@@ -49,7 +49,7 @@ exports.handler = async (event) => {
         });
 
       case "GET /products":
-        return addCors(await getAllProducts());
+        return addCors(await getAllProducts(event));
 
       case "GET /products/{id}":
         return addCors(await getProductById(event.pathParameters?.id));

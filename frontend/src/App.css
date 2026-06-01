@@ -78,42 +78,17 @@ body {
 ========================= */
 .card {
   background: white;
+  padding: 20px; /* added back after removing image */
   border-radius: 14px;
-  overflow: hidden; /* ensures image corners stay rounded */
   box-shadow: 0 8px 20px rgba(0,0,0,0.06);
   transition: all 0.25s ease;
   border: 1px solid #e2e8f0;
 }
 
-/* Hover animation for entire card */
+/* Hover animation */
 .card:hover {
   transform: translateY(-6px) scale(1.02);
   box-shadow: 0 12px 30px rgba(0,0,0,0.12);
-}
-
-
-/* =========================
-   PRODUCT IMAGE (NEW)
-========================= */
-.product-image {
-  width: 100%;
-  height: 180px;
-  object-fit: contain;
-  background: #f8fafc;
-  padding: 10px;
-}
-/* Image zoom effect on hover */
-.card:hover .product-image {
-  transform: scale(1.05);
-}
-
-
-/* =========================
-   CARD CONTENT (TEXT AREA)
-========================= */
-.card-content {
-  padding: 15px;
-  text-align: center;
 }
 
 /* Product name */

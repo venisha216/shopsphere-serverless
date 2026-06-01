@@ -15,10 +15,16 @@ export default function Products() {
 
   useEffect(() => {
     loadProducts();
-  }, []);
+  }, [search]);
 
   const loadProducts = async () => {
-    const res = await fetch(`${BASE_URL}/products`);
+    let url="";
+    if(search){
+      url =`${BASE_URL}/products?name=${search}`;
+    } else{
+      url = `${BASE_URL}/products`;
+    }
+    const res = await fetch(url);
     const data = await res.json();
     setProducts(data);
   };
@@ -40,8 +46,6 @@ export default function Products() {
 
   // 🔍 FILTER LOGIC
   const filteredProducts = products.filter((p) => {
-    const matchSearch = p.name.toLowerCase().includes(search.toLowerCase());
-
     const matchCategory =
       category === "All" || p.category === category;
 
@@ -51,8 +55,15 @@ export default function Products() {
       (price === "mid" && p.price >= 1000 && p.price <= 5000) ||
       (price === "high" && p.price > 5000);
 
-    return matchSearch && matchCategory && matchPrice;
+    return matchCategory && matchPrice;
   });
+
+  const formatName = (name) => {
+    return name
+      .split(" ")
+      .map((word) => word.charAt(0).toUpperCase()+ word.slice(1))
+      .join(" ");
+  };
 
   return (
     <div className="container">
@@ -100,7 +111,7 @@ export default function Products() {
           filteredProducts.map((p) => (
             <ProductCard
               key={p.id}
-              product={p}
+              product={{...p,name:formatName(p.name)}}
               addToCart={() => addToCart(p)}
             />
           ))
