@@ -8,6 +8,7 @@ resource "aws_apigatewayv2_api" "api" {
   route_selection_expression = "$request.method $request.path"
 }
 
+
 # ---------------------------
 # INTEGRATIONS
 # ---------------------------
@@ -41,6 +42,13 @@ resource "aws_apigatewayv2_route" "root" {
   target    = "integrations/${aws_apigatewayv2_integration.product.id}"
 }
 
+resource "aws_apigatewayv2_integration" "auth" {
+  api_id           = aws_apigatewayv2_api.api.id
+  integration_type = "AWS_PROXY"
+  integration_uri  = aws_lambda_function.auth.invoke_arn
+
+  payload_format_version = "2.0"
+}
 # ---------------------------
 # ROUTES - PRODUCT SERVICE
 # ---------------------------
@@ -79,6 +87,7 @@ resource "aws_apigatewayv2_route" "health" {
   route_key = "GET /health"
   target    = "integrations/${aws_apigatewayv2_integration.product.id}"
 }
+
 
 # ---------------------------
 # ROUTES - CART SERVICE
@@ -147,6 +156,51 @@ resource "aws_apigatewayv2_route" "orders_options_id" {
 }
 
 # ---------------------------
+# ROUTES - AUTH SERVICE
+# ---------------------------
+
+resource "aws_apigatewayv2_route" "signup" {
+  api_id    = aws_apigatewayv2_api.api.id
+  route_key = "POST /signup"
+  target    = "integrations/${aws_apigatewayv2_integration.auth.id}"
+}
+
+resource "aws_apigatewayv2_route" "login" {
+  api_id    = aws_apigatewayv2_api.api.id
+  route_key = "POST /login"
+  target    = "integrations/${aws_apigatewayv2_integration.auth.id}"
+}
+
+resource "aws_apigatewayv2_route" "auth_options_signup" {
+  api_id    = aws_apigatewayv2_api.api.id
+  route_key = "OPTIONS /signup"
+  target    = "integrations/${aws_apigatewayv2_integration.auth.id}"
+}
+
+resource "aws_apigatewayv2_route" "auth_options_login" {
+  api_id    = aws_apigatewayv2_api.api.id
+  route_key = "OPTIONS /login"
+  target    = "integrations/${aws_apigatewayv2_integration.auth.id}"
+}
+
+resource "aws_apigatewayv2_route" "profile_get" {
+  api_id    = aws_apigatewayv2_api.api.id
+  route_key = "GET /profile"
+  target    = "integrations/${aws_apigatewayv2_integration.auth.id}"
+}
+
+resource "aws_apigatewayv2_route" "profile_update" {
+  api_id    = aws_apigatewayv2_api.api.id
+  route_key = "PUT /profile"
+  target    = "integrations/${aws_apigatewayv2_integration.auth.id}"
+}
+
+resource "aws_apigatewayv2_route" "auth_options_profile" {
+  api_id    = aws_apigatewayv2_api.api.id
+  route_key = "OPTIONS /profile"
+  target    = "integrations/${aws_apigatewayv2_integration.auth.id}"
+}
+# ---------------------------
 # STAGE
 # ---------------------------
 resource "aws_apigatewayv2_stage" "default" {
@@ -184,3 +238,14 @@ resource "aws_lambda_permission" "order" {
 
   source_arn = "${aws_apigatewayv2_api.api.execution_arn}/*/*"
 }
+
+resource "aws_lambda_permission" "auth" {
+  statement_id  = "AllowAPIGatewayInvokeAuth"
+  action        = "lambda:InvokeFunction"
+  function_name = aws_lambda_function.auth.function_name
+  principal     = "apigateway.amazonaws.com"
+
+  source_arn = "${aws_apigatewayv2_api.api.execution_arn}/*/*"
+}
+
+

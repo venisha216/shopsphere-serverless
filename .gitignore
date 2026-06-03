@@ -4,10 +4,10 @@ dist/
 
 # Terraform
 .terraform/
+.terraform.lock.hcl
 *.tfstate
 *.tfstate.backup
 backup-state.json
-
 
 # Logs
 *.log
@@ -16,5 +16,15 @@ backup-state.json
 .DS_Store
 Thumbs.db
 
-# Env
+# Environment Variables
 .env
+.env.*
+
+# VS Code
+.vscode/
+
+# Zip files
+*.zip
+
+# Terraform plans
+*.tfplan

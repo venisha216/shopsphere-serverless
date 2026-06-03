@@ -1,0 +1,173 @@
+.orders-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(320px, 1fr)
+  );
+  gap: 24px;
+  margin-top: 25px;
+}
+
+.order-card {
+  background: white;
+  border-radius: 16px;
+  padding: 24px;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  min-height: 220px;
+
+  transition: 0.25s ease;
+}
+
+.order-card:hover {
+  transform: translateY(-4px);
+}
+
+.order-items {
+  margin-bottom: 16px;
+}
+
+.order-item {
+  font-size: 18px;
+  font-weight: 600;
+  color: #11270B;
+  margin-bottom: 10px;
+  text-transform: capitalize;
+}
+
+.order-status {
+  display: inline-block;
+  align-self: flex-start;
+
+  background: #e8f5dc;
+  color: #3C5A14;
+
+  padding: 6px 12px;
+  border-radius: 999px;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  margin-bottom: 25px;
+}
+
+.order-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  margin-top: auto;
+}
+
+.order-total {
+  font-size: 24px;
+  font-weight: 700;
+  color: #71B340;
+}
+
+.cancel-btn {
+
+  width: 100%;
+
+  background: transparent;
+  color: #ef4444;
+
+  border: 1px solid #ef4444;
+  border-radius: 10px;
+
+  padding: 12px;
+
+  cursor: pointer;
+
+  font-weight: 600;
+  font-size: 15px;
+
+  transition: 0.25s ease;
+}
+
+.cancel-btn:hover {
+
+  background: #ef4444;
+  color: white;
+}
+
+.empty {
+  color: #64748b;
+  margin-top: 10px;
+}
+
+.empty-state {
+
+  background: white;
+
+  max-width: 500px;
+
+  margin: 60px auto;
+
+  padding: 50px 40px;
+
+  border-radius: 24px;
+
+  text-align: center;
+
+  box-shadow:
+    0 10px 30px rgba(0,0,0,.06);
+}
+
+.empty-icon {
+
+  font-size: 64px;
+
+  margin-bottom: 20px;
+}
+
+.empty-state h3 {
+
+  color: #11270B;
+
+  font-size: 28px;
+
+  margin-bottom: 12px;
+}
+
+.empty-state p {
+
+  color: #64748b;
+
+  line-height: 1.6;
+
+  margin-bottom: 25px;
+}
+
+.empty-btn {
+
+  background: #71B340;
+
+  color: white;
+
+  border: none;
+
+  padding: 14px 24px;
+
+  border-radius: 12px;
+
+  font-size: 15px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: .25s;
+}
+
+.empty-btn:hover {
+
+  background: #669D31;
+
+  transform: translateY(-2px);
+}

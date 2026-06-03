@@ -1,0 +1,159 @@
+.signup-page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(
+    135deg,
+    #11270B,
+    #3C5A14
+  );
+}
+
+.signup-card {
+  width: 470px;
+  background: white;
+  padding: 40px;
+  border-radius: 24px;
+  box-shadow: 0 20px 40px rgba(0,0,0,.15);
+}
+
+.signup-card h1 {
+  color: #11270B;
+  margin-bottom: 10px;
+}
+
+.signup-card p {
+  color: #64748b;
+  margin-bottom: 25px;
+}
+
+.signup-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.signup-card input {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 12px;
+  font-size: 15px;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.signup-card input:focus {
+  border-color: #71B340;
+}
+
+.email-wrapper {
+  position: relative;
+}
+
+.email-valid,
+.email-invalid {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+
+  width: 32px;
+  height: 32px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+
+  font-size: 18px;
+  font-weight: 700;
+
+  pointer-events: none;
+}
+
+.email-valid {
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+.email-invalid {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.password-rules {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 12px;
+  margin-top: -5px;
+  margin-bottom: 10px;
+}
+
+.valid,
+.invalid {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+
+.valid {
+  color: #16a34a;
+}
+
+.invalid {
+  color: #ef4444;
+}
+
+.error-message {
+  color: #ef4444;
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 10px;
+}
+
+.signup-card button {
+  border: none;
+  padding: 14px;
+  border-radius: 12px;
+  background: #71B340;
+  color: white;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+  transition: .25s;
+}
+
+.signup-card button:hover {
+  background: #669D31;
+  transform: translateY(-2px);
+}
+
+.loading-btn {
+  background: #598B2C !important;
+  transform: scale(0.98);
+  opacity: 0.85;
+  cursor: not-allowed;
+}
+
+.signup-card span {
+  display: block;
+  margin-top: 20px;
+  text-align: center;
+}
+
+.signup-card a {
+  margin-left: 5px;
+  color: #598B2C;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.signup-card a:hover {
+  text-decoration: underline;
+}

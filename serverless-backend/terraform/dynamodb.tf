@@ -30,3 +30,14 @@ resource "aws_dynamodb_table" "orders" {
     type = "S"
   }
 }
+
+resource "aws_dynamodb_table" "users" {
+  name         = "${var.project}-users"
+  billing_mode = "PAY_PER_REQUEST"
+  hash_key     = "email"
+
+  attribute {
+    name = "email"
+    type = "S"
+  }
+}

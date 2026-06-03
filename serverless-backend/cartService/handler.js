@@ -3,6 +3,7 @@ const {
   getCart,
   deleteFromCart
 } = require("./controllers/cartController");
+const { verifyToken } = require("./utils/auth");
 
 const addCors = (response) => {
   return {
@@ -38,19 +39,40 @@ exports.handler = async (event) => {
 
     switch (event.routeKey) {
 
-      case "GET /cart":
-        return addCors(await getCart(event.queryStringParameters?.userId));
+      case "GET /cart": {
+        const authResult = verifyToken(event);
+        if (!authResult.success) {
+          return addCors(authResult.response);
+        }
+        const userId = authResult.user.email;
+        return addCors(
+          await getCart(userId)
+        );
+      }
 
-      case "POST /cart":
+      case "POST /cart": {
+        const authResult = verifyToken(event);
+        if (!authResult.success) {
+          return addCors(authResult.response);
+        }
+        body.userId = authResult.user.email;
         return addCors(await addToCart(body));
+      }
 
-      case "DELETE /cart/{productId}":
+      case "DELETE /cart/{productId}": {
+        const authResult = verifyToken(event);
+        if (!authResult.success) {
+          return addCors(authResult.response);
+        }
+        const userId = authResult.user.email;
         return addCors(
           await deleteFromCart(
-            event.queryStringParameters?.userId,
+            userId,
             event.pathParameters?.productId
           )
         );
+      }
+      
 
       default:
         return addCors({

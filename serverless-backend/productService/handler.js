@@ -6,6 +6,7 @@ const {
   deleteProduct
 } = require("./controllers/productController");
 
+const { verifyToken } = require("./utils/auth");
 //  helper
 const addCors = (response) => {
   return {
@@ -54,14 +55,38 @@ exports.handler = async (event) => {
       case "GET /products/{id}":
         return addCors(await getProductById(event.pathParameters?.id));
 
-      case "POST /products":
+      case "POST /products": {
+        const authResult = verifyToken(event);
+        if (!authResult.success) {
+          return addCors(authResult.response);
+        }
         return addCors(await createProduct(body));
+        }
 
-      case "PUT /products/{id}":
-        return addCors(await updateProduct(event.pathParameters?.id, body));
+      case "PUT /products/{id}": {
+        const authResult = verifyToken(event);
+        if (!authResult.success) {
+          return addCors(authResult.response);
+        }
+        return addCors(
+          await updateProduct(
+            event.pathParameters?.id,
+            body
+          )
+        );
+      }
 
-      case "DELETE /products/{id}":
-        return addCors(await deleteProduct(event.pathParameters?.id));
+      case "DELETE /products/{id}": {
+        const authResult = verifyToken(event);
+        if (!authResult.success) {
+          return addCors(authResult.response);
+        }
+        return addCors(
+          await deleteProduct(
+            event.pathParameters?.id
+          )
+        );
+      }
       
       case "GET /health":
         return {

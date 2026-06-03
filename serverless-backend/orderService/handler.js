@@ -3,7 +3,7 @@ const {
   getOrders,
   deleteOrder
 } = require("./controllers/orderController");
-
+const { verifyToken } = require("./utils/auth");
 const addCors = (response) => {
   return {
     statusCode: response?.statusCode || 200,
@@ -38,14 +38,37 @@ exports.handler = async (event) => {
 
     switch (event.routeKey) {
 
-      case "POST /orders":
+      case "POST /orders": {
+        const authResult = verifyToken(event);
+        if (!authResult.success) {
+          return addCors(authResult.response);
+        }
+        body.userId = authResult.user.email;
         return addCors(await createOrder(body));
+      }
 
-      case "GET /orders":
-        return addCors(await getOrders(event.queryStringParameters?.userId));
-
-      case "DELETE /orders/{orderId}":
-        return addCors(await deleteOrder(event.pathParameters?.orderId));
+      case "GET /orders": {
+        const authResult = verifyToken(event);
+        if (!authResult.success) {
+          return addCors(authResult.response);
+        }
+        const userId = authResult.user.email;
+        return addCors(
+          await getOrders(userId)
+        );
+      }
+      
+      case "DELETE /orders/{orderId}": {
+        const authResult = verifyToken(event);
+        if (!authResult.success) {
+          return addCors(authResult.response);
+        }
+        return addCors(
+          await deleteOrder(
+            event.pathParameters?.orderId
+          )
+        );
+      }
 
       default:
         return addCors({

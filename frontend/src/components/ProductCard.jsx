@@ -1,3 +1,5 @@
+import "./ProductCard.css";
+
 export default function ProductCard({ product, addToCart }) {
   return (
     <div className="card">
@@ -7,7 +9,10 @@ export default function ProductCard({ product, addToCart }) {
 
       <p className="price">₹{product.price}</p>
 
-      <button onClick={() => addToCart(product.id)}>
+      <button
+        className="add-cart-btn"
+        onClick={() => addToCart(product.id)}
+      >
         Add to Cart
       </button>
     </div>

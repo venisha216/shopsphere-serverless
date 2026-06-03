@@ -1,175 +1,373 @@
-# ShopSphere - Serverless E-Commerce Application
+# ShopSphere – Serverless E-Commerce Platform
 
 ## Overview
 
-ShopSphere is a full-stack serverless e-commerce application built using AWS cloud services and deployed with Terraform. It follows a microservices-based architecture with independent services for products, cart, and orders.
+ShopSphere is a full-stack serverless e-commerce application built using AWS cloud services and Terraform. The application demonstrates modern cloud-native architecture by combining a React frontend with a microservices-based backend powered by AWS Lambda and API Gateway.
 
-The application demonstrates scalable backend design, modern frontend development, and real-world cloud deployment practices including CDN distribution and infrastructure as code.
+The platform allows users to browse products, create accounts, manage carts, place orders, manage shipping information, and view order history through a responsive web interface.
 
----
-
-## Tech Stack
-
-### Frontend
-
-* React (Vite)
-* Custom CSS (responsive UI)
-
-### Backend
-
-* Node.js (AWS Lambda)
-* REST APIs via API Gateway (HTTP API)
-
-### Cloud & Infrastructure
-
-* Amazon S3 (static hosting)
-* Amazon CloudFront (CDN)
-* Amazon DynamoDB (NoSQL database)
-* AWS Lambda
-* Terraform (Infrastructure as Code)
+The entire infrastructure is provisioned using Infrastructure as Code (IaC) with Terraform and deployed on AWS.
 
 ---
 
-## Architecture Flow (High-Level)
+# Live Architecture
 
 ```text
-User (Browser)
-      ↓
-CloudFront (CDN)
-      ↓
-S3 (Frontend - React App)
-      ↓
-API Gateway (HTTP API)
-      ↓
-Lambda Functions (Product / Cart / Order)
-      ↓
-DynamoDB (Database)
+                ┌─────────────────┐
+                │     Browser     │
+                └────────┬────────┘
+                         │
+                         ▼
+                ┌─────────────────┐
+                │   CloudFront    │
+                │      CDN        │
+                └────────┬────────┘
+                         │
+                         ▼
+                ┌─────────────────┐
+                │       S3        │
+                │ React Frontend  │
+                └────────┬────────┘
+                         │
+                         ▼
+                ┌─────────────────┐
+                │   API Gateway   │
+                │    HTTP APIs    │
+                └────────┬────────┘
+                         │
+        ┌────────────────┼────────────────┐
+        │                │                │
+        ▼                ▼                ▼
+ ┌────────────┐   ┌────────────┐   ┌────────────┐
+ │ Auth       │   │ Cart       │   │ Order      │
+ │ Service    │   │ Service    │   │ Service    │
+ └─────┬──────┘   └─────┬──────┘   └─────┬──────┘
+       │                │                │
+       ▼                ▼                ▼
+ ┌───────────────────────────────────────────┐
+ │              DynamoDB Tables              │
+ │                                           │
+ │ • Users                                   │
+ │ • Cart                                    │
+ │ • Orders                                  │
+ └───────────────────────────────────────────┘
 ```
 
 ---
 
-## Features
+# Technology Stack
 
-### Product Service
+## Frontend
+
+* React (Vite)
+* React Router DOM
+* Custom CSS
+* Responsive Design
+
+## Backend
+
+* Node.js
+* AWS Lambda
+* API Gateway (HTTP API)
+* JWT Authentication
+
+## Database
+
+* Amazon DynamoDB
+
+## Cloud & Infrastructure
+
+* Amazon S3
+* Amazon CloudFront
+* AWS IAM
+* Terraform
+
+---
+
+# Core Features
+
+## Authentication
+
+* User Registration
+* User Login
+* JWT Token Generation
+* Protected Routes
+* Secure Logout
+* Password Validation
+* Duplicate Account Prevention
+
+### Password Rules
+
+Passwords must contain:
+
+* Minimum 8 characters
+* One uppercase letter
+* One lowercase letter
+* One number
+* One special character
+
+---
+
+## Product Management
+
+Users can:
 
 * View all products
 * Search products by name
-* Filter by category and price
-* Add/update/delete products
-* Product images support
-
-### Cart Service
-
-* Add item to cart
-* View cart items
-* Remove item from cart
-
-### Order Service
-
-* Create order (single item or full cart)
-* Calculate total order amount
-* Fetch user orders
-* Cancel orders
-* Automatically clear cart after ordering
-
-### Frontend Features
-
-* Product cards with images
-* Search functionality
-* Filters (category + price)
-* Toast notifications
-* Separate pages (Products, Cart, Orders)
-* Responsive grid UI
+* Filter products by category
+* Filter products by price range
+* Browse products through a responsive grid layout
 
 ---
 
-## Project Structure
+## Cart Management
 
-```text
-Week1_terraform/
-│
-├── frontend/                     # React application
-│   ├── src/
-│   ├── dist/
-│   └── deploy.ps1
-│
-├── serverless-backend/
-│   ├── productService/
-│   ├── cartService/
-│   ├── orderService/
-│   └── terraform/
-│
-├── .gitignore
-└── README.md
+Users can:
+
+* Add products to cart
+* Remove products from cart
+* View all cart items
+* Order individual products
+* Order all products in cart
+
+Features include:
+
+* Toast notifications
+* Empty cart state
+* Cart item counter
+
+---
+
+## Order Management
+
+Users can:
+
+* Place orders
+* View order history
+* Cancel existing orders
+* Store shipping address with orders
+* View total order amount
+
+Business Logic:
+
+* Orders are linked to authenticated users
+* Cart is automatically updated after successful purchase
+* Purchased items are removed from cart
+* Remaining items stay in cart
+
+---
+
+## User Profile
+
+Authenticated users can:
+
+* View profile information
+* View registered email
+* View username
+* View account statistics
+* View total orders
+* View cart item count
+* Manage shipping address
+
+---
+
+## Landing Page
+
+The application includes a dedicated landing page with:
+
+* Product browsing access
+* Login access
+* Registration access
+* Feature highlights
+* Interactive UI animations
+
+---
+
+# DynamoDB Tables
+
+## Users Table
+
+Stores:
+
+```json
+{
+  "email": "user@example.com",
+  "username": "john",
+  "passwordHash": "...",
+  "address": {
+    "fullName": "John Doe",
+    "phone": "9876543210",
+    "line1": "Street Address",
+    "city": "City",
+    "state": "State",
+    "pincode": "600001"
+  }
+}
+```
+
+## Cart Table
+
+Stores:
+
+```json
+{
+  "userId": "user@example.com",
+  "items": ["101", "102"]
+}
+```
+
+## Orders Table
+
+Stores:
+
+```json
+{
+  "orderId": "1780478063160",
+  "userId": "user@example.com",
+  "items": ["101"],
+  "totalAmount": 499,
+  "shippingAddress": {
+    "fullName": "John Doe",
+    "phone": "9876543210",
+    "line1": "Street Address",
+    "city": "City",
+    "state": "State",
+    "pincode": "600001"
+  }
+}
 ```
 
 ---
 
-## Deployment
+# Infrastructure as Code
 
-### Backend (Terraform)
+All AWS resources are provisioned using Terraform.
+
+Terraform manages:
+
+* S3 Bucket
+* CloudFront Distribution
+* API Gateway
+* Lambda Functions
+* IAM Roles
+* IAM Policies
+* DynamoDB Tables
+* Route Integrations
+* Environment Variables
+
+---
+
+# Deployment
+
+## Backend Deployment
 
 ```bash
 cd serverless-backend/terraform
+
 terraform init
+
+terraform plan
+
 terraform apply
 ```
 
 ---
 
-### Frontend Build
+## Frontend Build
 
 ```bash
 cd frontend
+
 npm install
+
 npm run build
 ```
 
 ---
 
-### Frontend Deployment
+## Frontend Deployment
 
 ```bash
 .\deploy.ps1
 ```
 
-This script:
+The deployment script:
 
-* Builds the frontend
-* Uploads files to S3
-* Invalidates CloudFront cache
-
----
-
-## Key Learnings
-
-* Serverless architecture design
-* Microservices using Lambda + API Gateway
-* DynamoDB schema-less modeling
-* Terraform modular infrastructure
-* CloudFront caching and invalidation
-* Handling CORS in distributed systems
-* Full-stack cloud deployment
+1. Builds the React application
+2. Uploads build files to S3
+3. Invalidates CloudFront cache
+4. Makes the latest version available globally
 
 ---
 
-## Future Improvements
+# Security
 
-* Authentication using AWS Cognito
-* Image upload via S3
-* Backend-based search & filtering
-* Pagination support
-* CI/CD pipeline
+Implemented security measures:
 
----
-
-## Author
-
-Venisha M
-B.Tech IT Student
+* JWT-based authentication
+* Password hashing
+* Protected API endpoints
+* Route authorization
+* Token verification middleware
+* User-specific order and cart access
 
 ---
 
-## License
+# Key Learnings
 
-This project is for educational purposes.
+Through this project I gained hands-on experience with:
+
+* Serverless Architecture
+* Microservices Design
+* AWS Lambda Development
+* API Gateway Integration
+* DynamoDB Data Modeling
+* JWT Authentication
+* Infrastructure as Code (Terraform)
+* CloudFront CDN Configuration
+* S3 Static Hosting
+* End-to-End Cloud Deployment
+
+---
+
+# Future Enhancements
+
+* Amazon SNS Notifications
+* Product Ratings & Reviews
+* Product Images from S3
+* Pagination
+* Wishlist Feature
+* Payment Gateway Integration
+* CI/CD Pipeline using GitHub Actions
+* AWS Cognito Authentication
+* Event-Driven Architecture
+
+---
+
+# Screenshots
+
+| Landing Page | Products Page |
+|--------------|---------------|
+| ![](screenshots/Landing_page.png) | ![](screenshots/Products_page.png) |
+
+| Cart Page | Orders Page |
+|-----------|-------------|
+| ![](screenshots/Cart_page.png) | ![](screenshots/Orders_page.png) |
+
+| Login Page |
+|------------|
+| ![](screenshots/Login_page.png) |
+
+---
+
+# Author
+
+**Venisha M**
+
+B.Tech Information Technology
+
+---
+
+# License
+
+This project is developed for educational and learning purposes.

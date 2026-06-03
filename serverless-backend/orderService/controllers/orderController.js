@@ -1,9 +1,11 @@
 const { DynamoDBClient } = require("@aws-sdk/client-dynamodb");
+
 const {
   DynamoDBDocumentClient,
   PutCommand,
   ScanCommand,
-  DeleteCommand
+  DeleteCommand,
+  GetCommand
 } = require("@aws-sdk/lib-dynamodb");
 
 const https = require("https");
@@ -13,30 +15,51 @@ const client = new DynamoDBClient({
 });
 
 const dynamo = DynamoDBDocumentClient.from(client);
+const ORDERS_TABLE = "venisha-tf-orders";
+const CART_TABLE = "venisha-tf-cart";
 
-const TABLE_NAME = "venisha-tf-orders";
+const getCartFromDynamo = async (userId) => {
 
-// 🔹 Call Cart Service
-const getCartFromService = (userId) => {
-  const url = `${process.env.CART_API_URL}?userId=${userId}`;
+  const result = await dynamo.send(
+    new GetCommand({
+      TableName: CART_TABLE,
+      Key: { userId }
+    })
+  );
 
-  return new Promise((resolve, reject) => {
-    https.get(url, (res) => {
-      let data = "";
-
-      res.on("data", chunk => data += chunk);
-
-      res.on("end", () => {
-        try {
-          resolve(JSON.parse(data));
-        } catch (err) {
-          reject(err);
-        }
-      });
-    }).on("error", reject);
-  });
+  return result.Item?.items || [];
 };
 
+const clearCart = async (
+  userId,
+  purchasedItems
+) => {
+
+  const existing = await dynamo.send(
+    new GetCommand({
+      TableName: CART_TABLE,
+      Key: { userId }
+    })
+  );
+
+  const currentItems =
+    existing.Item?.items || [];
+
+  const remainingItems =
+    currentItems.filter(
+      item => !purchasedItems.includes(item)
+    );
+
+  await dynamo.send(
+    new PutCommand({
+      TableName: CART_TABLE,
+      Item: {
+        userId,
+        items: remainingItems
+      }
+    })
+  );
+};
 // 🔹 Call Product Service
 const getProductsFromService = () => {
   const url = process.env.PRODUCT_API_URL;
@@ -58,29 +81,14 @@ const getProductsFromService = () => {
   });
 };
 
-// 🔹 Clear Cart
-const clearCart = async (userId, items) => {
-  const baseUrl = process.env.CART_API_URL;
+//Clear Cart
 
-  await Promise.all(
-    items.map(item =>
-      new Promise((resolve, reject) => {
-        https.request(
-          `${baseUrl}/${item}?userId=${userId}`,
-          { method: "DELETE" },
-          res => {
-            res.on("data", () => {});
-            res.on("end", resolve);
-          }
-        ).on("error", reject).end();
-      })
-    )
-  );
-};
 
 // 🔹 Create Order (UPDATED)
 const createOrder = async (body) => {
-  const { userId, items } = body;
+  console.log("VERSION 2 WITH SHIPPING ADDRESS");
+  console.log("BODY =", JSON.stringify(body));
+  const {userId,items,shippingAddress} = body;
 
   if (!userId) {
     return {
@@ -89,8 +97,18 @@ const createOrder = async (body) => {
     };
   }
 
+  if (!shippingAddress) {
+    return {
+      statusCode: 400,
+      body: JSON.stringify({
+        message: "shippingAddress required"
+      })
+    };
+  }
+
   // 1️⃣ Get latest cart
-  const cartItems = await getCartFromService(userId);
+  const cartItems = await getCartFromDynamo(userId);
+  console.log("cartItems =", cartItems);
 
   if (!Array.isArray(cartItems) || cartItems.length === 0) {
     return {
@@ -133,18 +151,23 @@ const createOrder = async (body) => {
     orderId: Date.now().toString(),
     userId,
     items: orderItems,
-    totalAmount
+    totalAmount,
+    shippingAddress
   };
 
   await dynamo.send(
     new PutCommand({
-      TableName: TABLE_NAME,
+      TableName: ORDERS_TABLE,
       Item: newOrder
     })
   );
 
   // 7️⃣ Clear cart
-  await clearCart(userId, orderItems);
+  // 7️⃣ Remove only purchased items
+  await clearCart(
+    userId,
+    orderItems
+  ) ;
 
   return {
     statusCode: 201,
@@ -162,7 +185,7 @@ const getOrders = async (userId) => {
   }
 
   const result = await dynamo.send(
-    new ScanCommand({ TableName: TABLE_NAME })
+    new ScanCommand({ TableName: ORDERS_TABLE })
   );
 
   const userOrders = (result.Items || []).filter(o => o.userId === userId);
@@ -184,7 +207,7 @@ const deleteOrder = async (orderId) => {
 
   await dynamo.send(
     new DeleteCommand({
-      TableName: TABLE_NAME,
+      TableName: ORDERS_TABLE,
       Key: { orderId }
     })
   );

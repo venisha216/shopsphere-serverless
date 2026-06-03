@@ -1,10 +1,22 @@
 import { useEffect } from "react";
+import "./Toast.css";
 
-export default function Toast({ message, type, onClose }) {
+export default function Toast({
+  message,
+  type,
+  onClose
+}) {
+
   useEffect(() => {
-    const timer = setTimeout(onClose, 3000);
+
+    const timer = setTimeout(
+      onClose,
+      type === "info" ? 1500 : 3000
+    );
+
     return () => clearTimeout(timer);
-  }, [onClose]);
+
+  }, [onClose, type]);
 
   return (
     <div className={`toast ${type}`}>

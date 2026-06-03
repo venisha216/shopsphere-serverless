@@ -1,0 +1,82 @@
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background:
+    rgba(0,0,0,.45);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 999;
+}
+
+.checkout-modal {
+  width: 550px;
+  background: white;
+  border-radius: 24px;
+  padding: 30px;
+  box-shadow:
+    0 20px 50px rgba(0,0,0,.2);
+}
+
+.checkout-modal h2 {
+  color: #11270B;
+  margin-bottom: 20px;
+}
+
+.address-preview {
+  background: #f8fafc;
+  padding: 16px;
+  border-radius: 14px;
+  margin-bottom: 20px;
+  line-height: 1.7;
+}
+
+.checkout-items {
+  margin-bottom: 20px;
+}
+
+.checkout-items h3 {
+  margin-bottom: 12px;
+}
+
+.checkout-item {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.checkout-total {
+  font-size: 22px;
+  font-weight: 700;
+  color: #71B340;
+  margin-bottom: 25px;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.cancel-btn {
+  flex: 1;
+  border: none;
+  border-radius: 12px;
+  padding: 12px;
+  cursor: pointer;
+  background: #e2e8f0;
+}
+
+.confirm-btn {
+  flex: 1;
+  border: none;
+  border-radius: 12px;
+  padding: 12px;
+  cursor: pointer;
+  background: #71B340;
+  color: white;
+  font-weight: 600;
+}
+
+.confirm-btn:hover {
+  background: #669D31;
+}
