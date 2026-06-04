@@ -35,9 +35,9 @@ The entire infrastructure is provisioned using Infrastructure as Code (IaC) with
                            │    HTTP APIs    │
                            └────────┬────────┘
                                     │
-        ┌───────────────┬───────────┼───────────┬───────────────┐
-        │               │           │           │               │
-        ▼               ▼           ▼           ▼               ▼
+        ┌───────────────┬───────────┼───────────┬─
+        │               │           │           │               
+        ▼               ▼           ▼           ▼               
  ┌────────────┐ ┌────────────┐ ┌────────────┐ ┌────────────┐
  │ Product    │ │ Auth       │ │ Cart       │ │ Order      │
  │ Service    │ │ Service    │ │ Service    │ │ Service    │
