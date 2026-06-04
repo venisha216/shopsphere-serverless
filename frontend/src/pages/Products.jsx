@@ -50,7 +50,13 @@ export default function Products() {
     const data =
       await res.json();
 
-    setProducts(data);
+    setProducts(
+      data.sort(
+        (a, b) =>
+          Number(a.id) -
+          Number(b.id)
+        )
+      );
   };
 
   const addToCart = async (product) => {

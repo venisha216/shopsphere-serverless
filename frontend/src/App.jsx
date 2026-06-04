@@ -2,15 +2,18 @@ import { Routes, Route } from "react-router-dom";
 
 import Navbar from "./components/Navbar";
 import ProtectedRoute from "./components/ProtectedRoute";
+import AdminRoute from "./components/AdminRoute";
 
+import Home from "./pages/Home";
 import Products from "./pages/Products";
 import Cart from "./pages/Cart";
 import Orders from "./pages/Orders";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import Profile from "./pages/Profile";
+import Admin from "./pages/Admin";
+
 import PublicRoute from "./components/PublicRoute";
-import Home from "./pages/Home";
 
 export default function App() {
 
@@ -21,14 +24,37 @@ export default function App() {
 
       <Routes>
 
-        <Route path="/" element={<Home />} />
-        <Route path="/products" element={<Products />} />
+        <Route
+          path="/"
+          element={<Home />}
+        />
 
-        <Route path="/login" element={<Login />}/>
+        <Route
+          path="/products"
+          element={<Products />}
+        />
 
-        <Route path="/signup" element={<Signup />}/>
+        <Route
+          path="/login"
+          element={
+            <PublicRoute>
+              <Login />
+            </PublicRoute>
+          }
+        />
 
-        <Route path="/cart" element={
+        <Route
+          path="/signup"
+          element={
+            <PublicRoute>
+              <Signup />
+            </PublicRoute>
+          }
+        />
+
+        <Route
+          path="/cart"
+          element={
             <ProtectedRoute>
               <Cart />
             </ProtectedRoute>
@@ -53,23 +79,14 @@ export default function App() {
           }
         />
 
-        <Route 
-        path="/login" 
-        element={
-        <PublicRoute>
-          <Login />
-        </PublicRoute>
-        }
+        <Route
+          path="/admin"
+          element={
+            <AdminRoute>
+              <Admin />
+            </AdminRoute>
+          }
         />
-        
-        <Route 
-        path="/signup"
-        element={ 
-        <PublicRoute> 
-          <Signup />
-          </PublicRoute>
-        }
-       />
 
       </Routes>
 

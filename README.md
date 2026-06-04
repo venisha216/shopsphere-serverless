@@ -4,7 +4,7 @@
 
 ShopSphere is a full-stack serverless e-commerce application built using AWS cloud services and Terraform. The application demonstrates modern cloud-native architecture by combining a React frontend with a microservices-based backend powered by AWS Lambda and API Gateway.
 
-The platform allows users to browse products, create accounts, manage carts, place orders, manage shipping information, and view order history through a responsive web interface.
+The platform allows users to browse products, create accounts, manage carts, place orders, manage shipping information, view order history, and perform inventory management through dedicated customer and admin interfaces.
 
 The entire infrastructure is provisioned using Infrastructure as Code (IaC) with Terraform and deployed on AWS.
 
@@ -13,44 +13,46 @@ The entire infrastructure is provisioned using Infrastructure as Code (IaC) with
 # Live Architecture
 
 ```text
-                ┌─────────────────┐
-                │     Browser     │
-                └────────┬────────┘
-                         │
-                         ▼
-                ┌─────────────────┐
-                │   CloudFront    │
-                │      CDN        │
-                └────────┬────────┘
-                         │
-                         ▼
-                ┌─────────────────┐
-                │       S3        │
-                │ React Frontend  │
-                └────────┬────────┘
-                         │
-                         ▼
-                ┌─────────────────┐
-                │   API Gateway   │
-                │    HTTP APIs    │
-                └────────┬────────┘
-                         │
-        ┌────────────────┼────────────────┐
-        │                │                │
-        ▼                ▼                ▼
- ┌────────────┐   ┌────────────┐   ┌────────────┐
- │ Auth       │   │ Cart       │   │ Order      │
- │ Service    │   │ Service    │   │ Service    │
- └─────┬──────┘   └─────┬──────┘   └─────┬──────┘
-       │                │                │
-       ▼                ▼                ▼
- ┌───────────────────────────────────────────┐
- │              DynamoDB Tables              │
- │                                           │
- │ • Users                                   │
- │ • Cart                                    │
- │ • Orders                                  │
- └───────────────────────────────────────────┘
+                           ┌─────────────────┐
+                           │    Browser      │
+                           └────────┬────────┘
+                                    │
+                                    ▼
+                           ┌─────────────────┐
+                           │   CloudFront    │
+                           │      CDN        │
+                           └────────┬────────┘
+                                    │
+                                    ▼
+                           ┌─────────────────┐
+                           │       S3        │
+                           │ React Frontend  │
+                           └────────┬────────┘
+                                    │
+                                    ▼
+                           ┌─────────────────┐
+                           │   API Gateway   │
+                           │    HTTP APIs    │
+                           └────────┬────────┘
+                                    │
+        ┌───────────────┬───────────┼───────────┬───────────────┐
+        │               │           │           │               │
+        ▼               ▼           ▼           ▼               ▼
+ ┌────────────┐ ┌────────────┐ ┌────────────┐ ┌────────────┐
+ │ Product    │ │ Auth       │ │ Cart       │ │ Order      │
+ │ Service    │ │ Service    │ │ Service    │ │ Service    │
+ └─────┬──────┘ └─────┬──────┘ └─────┬──────┘ └─────┬──────┘
+       │              │              │              │
+       └──────────────┴──────┬───────┴──────────────┘
+                             ▼
+               ┌───────────────────────────────┐
+               │        DynamoDB Tables        │
+               │                               │
+               │ • Products                    │
+               │ • Users                       │
+               │ • Cart                        │
+               │ • Orders                      │
+               └───────────────────────────────┘
 ```
 
 ---
@@ -120,6 +122,82 @@ Users can:
 
 ---
 
+## Inventory Management
+
+The platform includes inventory tracking for every product.
+
+Each product stores:
+
+```json
+{
+  "id": "101",
+  "name": "Bluetooth Headphones",
+  "category": "Electronics",
+  "price": 2999,
+  "stock": 15,
+  "image": ""
+}
+```
+
+### Inventory Rules
+
+* Products with stock = 0 are marked as Out Of Stock
+* Out-of-stock products cannot be added to cart
+* Low stock products display warning indicators
+* Orders are validated against available inventory
+* Successful purchases automatically reduce inventory stock
+
+### Customer Experience
+
+Users can see:
+
+* In Stock
+* Low Stock Warning
+* Out Of Stock Status
+
+before attempting a purchase.
+
+---
+
+## Admin Dashboard
+
+A dedicated admin portal is available for administrators.
+
+Admin users can:
+
+* Create products
+* Update product information
+* Manage inventory stock
+* Delete products
+* Monitor inventory levels
+
+### Inventory Monitoring
+
+Products are categorized automatically:
+
+* Healthy Stock (>10)
+* Low Stock (≤10)
+* Critical Stock (<5)
+
+### Dashboard Analytics
+
+The admin dashboard provides:
+
+* Total Products
+* Total Inventory Units
+* Low Stock Product Count
+* Critical Stock Product Count
+
+### Validation
+
+The platform prevents:
+
+* Duplicate Product IDs
+* Ordering out-of-stock products
+* Unauthorized product modifications
+
+---
+
 ## Cart Management
 
 Users can:
@@ -148,12 +226,14 @@ Users can:
 * Store shipping address with orders
 * View total order amount
 
-Business Logic:
+### Business Logic
 
 * Orders are linked to authenticated users
 * Cart is automatically updated after successful purchase
 * Purchased items are removed from cart
 * Remaining items stay in cart
+* Inventory is reduced after successful order placement
+* Out-of-stock products cannot be purchased
 
 ---
 
@@ -183,7 +263,50 @@ The application includes a dedicated landing page with:
 
 ---
 
+# Role-Based Access Control (RBAC)
+
+The platform supports two user roles:
+
+## User
+
+Can:
+
+* Browse products
+* Manage cart
+* Place orders
+* View order history
+* Manage profile information
+
+## Admin
+
+Can:
+
+* Create products
+* Update products
+* Delete products
+* Manage inventory stock
+* View inventory analytics
+
+Administrative functionality is hidden from normal users and protected through backend authorization checks.
+
+---
+
 # DynamoDB Tables
+
+## Products Table
+
+Stores:
+
+```json
+{
+  "id": "101",
+  "name": "Bluetooth Headphones",
+  "category": "Electronics",
+  "price": 2999,
+  "stock": 15,
+  "image": ""
+}
+```
 
 ## Users Table
 
@@ -310,6 +433,9 @@ Implemented security measures:
 * Route authorization
 * Token verification middleware
 * User-specific order and cart access
+* Role-Based Access Control (RBAC)
+* Admin-only product management APIs
+* Inventory modification restricted to administrators
 
 ---
 
@@ -327,6 +453,10 @@ Through this project I gained hands-on experience with:
 * CloudFront CDN Configuration
 * S3 Static Hosting
 * End-to-End Cloud Deployment
+* Inventory Management Systems
+* Role-Based Access Control (RBAC)
+* Multi-Service Communication
+* Cloud-Based E-Commerce Design
 
 ---
 
@@ -341,22 +471,25 @@ Through this project I gained hands-on experience with:
 * CI/CD Pipeline using GitHub Actions
 * AWS Cognito Authentication
 * Event-Driven Architecture
+* Sales Analytics Dashboard
+* Inventory Forecasting
+* Product Recommendation Engine
 
 ---
 
 # Screenshots
 
-| Landing Page | Products Page |
-|--------------|---------------|
+| Landing Page                      | Products Page                      |
+| --------------------------------- | ---------------------------------- |
 | ![](screenshots/Landing_page.png) | ![](screenshots/Products_page.png) |
 
-| Cart Page | Orders Page |
-|-----------|-------------|
+| Cart Page                      | Orders Page                      |
+| ------------------------------ | -------------------------------- |
 | ![](screenshots/Cart_page.png) | ![](screenshots/Orders_page.png) |
 
-| Login Page |
-|------------|
-| ![](screenshots/Login_page.png) |
+| Admin Dashboard                      | Login Page                      |
+| ------------------------------------ | ------------------------------- |
+| ![](screenshots/Admin_dashboard.png) | ![](screenshots/Login_page.png) |
 
 ---
 

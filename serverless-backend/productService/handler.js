@@ -3,11 +3,12 @@ const {
   getProductById,
   createProduct,
   updateProduct,
-  deleteProduct
+  deleteProduct,
+  updateStock
 } = require("./controllers/productController");
 
 const { verifyToken } = require("./utils/auth");
-//  helper
+
 const addCors = (response) => {
   return {
     statusCode: response?.statusCode || 200,
@@ -20,54 +21,102 @@ const addCors = (response) => {
   };
 };
 
+const isAdmin = (user) => {
+  return user?.role === "ADMIN";
+};
+
 exports.handler = async (event) => {
+
   console.log("Inside handler!!!!!!!");
   console.log("ROUTE:", event.routeKey);
 
-  //  OPTIONS (CORS preflight)
   if (event.requestContext?.http?.method === "OPTIONS") {
-  return {
-    statusCode: 200,
-    headers: {
-      "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Headers": "*",
-      "Access-Control-Allow-Methods": "*"
-    },
-    body: ""
-  };
-}
+    return {
+      statusCode: 200,
+      headers: {
+        "Access-Control-Allow-Origin": "*",
+        "Access-Control-Allow-Headers": "*",
+        "Access-Control-Allow-Methods": "*"
+      },
+      body: ""
+    };
+  }
 
   try {
 
-    const body = event.body ? JSON.parse(event.body) : {};
+    const body = event.body
+      ? JSON.parse(event.body)
+      : {};
 
     switch (event.routeKey) {
 
       case "GET /":
         return addCors({
           statusCode: 200,
-          body: JSON.stringify({ message: "API is running" })
+          body: JSON.stringify({
+            message: "API is running"
+          })
         });
 
       case "GET /products":
-        return addCors(await getAllProducts(event));
+        return addCors(
+          await getAllProducts(event)
+        );
 
       case "GET /products/{id}":
-        return addCors(await getProductById(event.pathParameters?.id));
+        return addCors(
+          await getProductById(
+            event.pathParameters?.id
+          )
+        );
 
       case "POST /products": {
-        const authResult = verifyToken(event);
+
+        const authResult =
+          verifyToken(event);
+
         if (!authResult.success) {
-          return addCors(authResult.response);
-        }
-        return addCors(await createProduct(body));
+          return addCors(
+            authResult.response
+          );
         }
 
-      case "PUT /products/{id}": {
-        const authResult = verifyToken(event);
-        if (!authResult.success) {
-          return addCors(authResult.response);
+        if (!isAdmin(authResult.user)) {
+          return addCors({
+            statusCode: 403,
+            body: JSON.stringify({
+              message:
+                "Admin access required"
+            })
+          });
         }
+
+        return addCors(
+          await createProduct(body)
+        );
+      }
+
+      case "PUT /products/{id}": {
+
+        const authResult =
+          verifyToken(event);
+
+        if (!authResult.success) {
+          return addCors(
+            authResult.response
+          );
+        }
+
+        if (!isAdmin(authResult.user)) {
+          return addCors({
+            statusCode: 403,
+            body: JSON.stringify({
+              message:
+                "Admin access required"
+            })
+          });
+        }
+
         return addCors(
           await updateProduct(
             event.pathParameters?.id,
@@ -76,18 +125,43 @@ exports.handler = async (event) => {
         );
       }
 
+      case "PUT /products/{id}/stock": {
+        return addCors(
+          await updateStock(
+            event.pathParameters?.id,
+            body.change
+          )
+        );
+      }
+      
       case "DELETE /products/{id}": {
-        const authResult = verifyToken(event);
+
+        const authResult =
+          verifyToken(event);
+
         if (!authResult.success) {
-          return addCors(authResult.response);
+          return addCors(
+            authResult.response
+          );
         }
+
+        if (!isAdmin(authResult.user)) {
+          return addCors({
+            statusCode: 403,
+            body: JSON.stringify({
+              message:
+                "Admin access required"
+            })
+          });
+        }
+
         return addCors(
           await deleteProduct(
             event.pathParameters?.id
           )
         );
       }
-      
+
       case "GET /health":
         return {
           statusCode: 200,
@@ -108,6 +182,7 @@ exports.handler = async (event) => {
     }
 
   } catch (error) {
+
     console.log("ERROR:", error);
 
     return addCors({

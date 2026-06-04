@@ -1,5 +1,4 @@
-import { NavLink, useNavigate } from "react-router-dom";
-import { Link } from "react-router-dom";
+import { NavLink, Link, useNavigate } from "react-router-dom";
 import {
   useState,
   useEffect,
@@ -31,6 +30,9 @@ export default function Navbar() {
       user = null;
     }
   }
+
+  const isAdmin =
+    user?.role === "ADMIN";
 
   useEffect(() => {
 
@@ -69,16 +71,92 @@ export default function Navbar() {
   };
 
   return (
+
     <nav className="navbar">
 
-      <Link to="/" className="logo">ShopSphere</Link>
+      <Link
+        to={isAdmin ? "/admin" : "/"}
+        className="logo"
+      >
+        {isAdmin
+          ? "ShopSphere Admin"
+          : "ShopSphere"}
+      </Link>
 
       <div className="nav-links">
 
-        <NavLink to="/products">Products</NavLink>
+        {/* ADMIN NAVBAR */}
 
-        {token && (
+        {token && isAdmin && (
           <>
+
+            <NavLink to="/admin">
+              Dashboard
+            </NavLink>
+
+            <NavLink to="/products">
+              Products
+            </NavLink>
+
+            <div
+              className="profile-menu"
+              ref={menuRef}
+            >
+
+              <button
+                className="profile-btn"
+                onClick={() =>
+                  setShowMenu(
+                    !showMenu
+                  )
+                }
+              >
+                👤 {user?.username}
+
+                <span className="arrow">
+                  ▼
+                </span>
+              </button>
+
+              {showMenu && (
+
+                <div className="dropdown">
+
+                  <NavLink
+                    to="/profile"
+                    className="dropdown-link"
+                    onClick={() =>
+                      setShowMenu(false)
+                    }
+                  >
+                    Profile
+                  </NavLink>
+
+                  <button
+                    className="dropdown-logout"
+                    onClick={logout}
+                  >
+                    Logout
+                  </button>
+
+                </div>
+
+              )}
+
+            </div>
+
+          </>
+        )}
+
+        {/* USER NAVBAR */}
+
+        {token && !isAdmin && (
+          <>
+
+            <NavLink to="/products">
+              Products
+            </NavLink>
+
             <NavLink to="/cart">
               Cart
             </NavLink>
@@ -133,11 +211,19 @@ export default function Navbar() {
               )}
 
             </div>
+
           </>
         )}
 
+        {/* GUEST NAVBAR */}
+
         {!token && (
           <>
+
+            <NavLink to="/products">
+              Products
+            </NavLink>
+
             <NavLink to="/login">
               Login
             </NavLink>
@@ -145,11 +231,13 @@ export default function Navbar() {
             <NavLink to="/signup">
               Sign Up
             </NavLink>
+
           </>
         )}
 
       </div>
 
     </nav>
+
   );
 }

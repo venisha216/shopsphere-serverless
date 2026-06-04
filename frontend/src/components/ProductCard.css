@@ -8,17 +8,15 @@
 
   display: flex;
   flex-direction: column;
-
-  /* min-height: 320px;  */
 }
 
 .card h3 {
-  font-size: 1.1rem;      /* reduced */
+  font-size: 1.1rem;
   font-weight: 700;
   color: #11270B;
   line-height: 1.3;
 
-  min-height: 50px;       /* title area */
+  min-height: 50px;
   margin-bottom: 10px;
 }
 
@@ -32,21 +30,41 @@
   padding: 5px 12px;
   border-radius: 999px;
 
-  font-size: 0.75rem;      /* reduced */
+  font-size: 0.75rem;
   font-weight: 600;
 }
 
 .price {
   color: #71B340;
 
-  font-size: 1.5rem;      /* reduced */
+  font-size: 1.5rem;
   font-weight: 700;
 
   margin-top: 15px;
+  margin-bottom: 10px;
+}
+
+.stock-available {
+  color: #598B2C;
+  font-size: 0.9rem;
+  font-weight: 600;
   margin-bottom: 15px;
 }
 
-/* Push button to bottom */
+.stock-low {
+  color: #f59e0b;
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-bottom: 15px;
+}
+
+.stock-unavailable {
+  color: #d32f2f;
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-bottom: 15px;
+}
+
 .add-cart-btn {
   margin-top: auto;
 
@@ -71,4 +89,23 @@
 .add-cart-btn:hover {
   background: #669D31;
   transform: translateY(-2px);
+}
+
+.out-of-stock-btn {
+  margin-top: auto;
+
+  width: 100%;
+  border: none;
+
+  background: #d1d5db;
+  color: #6b7280;
+
+  padding: 12px;
+  border-radius: 14px;
+
+  font-size: 0.95rem;
+  font-weight: 600;
+
+  cursor: not-allowed;
+  opacity: 0.9;
 }

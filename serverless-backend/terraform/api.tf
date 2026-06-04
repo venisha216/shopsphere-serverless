@@ -76,9 +76,27 @@ resource "aws_apigatewayv2_route" "products_update" {
   target    = "integrations/${aws_apigatewayv2_integration.product.id}"
 }
 
+resource "aws_apigatewayv2_route" "products_update_stock" {
+  api_id    = aws_apigatewayv2_api.api.id
+  route_key = "PUT /products/{id}/stock"
+  target    = "integrations/${aws_apigatewayv2_integration.product.id}"
+}
+
 resource "aws_apigatewayv2_route" "products_delete" {
   api_id    = aws_apigatewayv2_api.api.id
   route_key = "DELETE /products/{id}"
+  target    = "integrations/${aws_apigatewayv2_integration.product.id}"
+}
+
+resource "aws_apigatewayv2_route" "products_options" {
+  api_id    = aws_apigatewayv2_api.api.id
+  route_key = "OPTIONS /products"
+  target    = "integrations/${aws_apigatewayv2_integration.product.id}"
+}
+
+resource "aws_apigatewayv2_route" "products_options_id" {
+  api_id    = aws_apigatewayv2_api.api.id
+  route_key = "OPTIONS /products/{id}"
   target    = "integrations/${aws_apigatewayv2_integration.product.id}"
 }
 

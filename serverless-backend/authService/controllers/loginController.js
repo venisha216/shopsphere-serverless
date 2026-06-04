@@ -42,7 +42,8 @@ const login = async (data) => {
 
   const token = generateToken({
     email: user.email,
-    username: user.username
+    username: user.username,
+    role: user.role || "USER"
   });
 
   return {
